@@ -1,5 +1,6 @@
 "use client";
 
+import { treatmentsNl, treatmentsEn } from "@/content/treatment-options";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -639,6 +640,17 @@ export function BookingChoice({ locale = "nl" }: { locale?: Locale }) {
         <label>{en ? "Full name" : "Volledige naam"}<input name="name" autoComplete="name" required maxLength={100} /></label>
         <label>{en ? "Phone number" : "Telefoonnummer"}<input name="phone" type="tel" autoComplete="tel" required maxLength={30} /></label>
         <label>{en ? "Email address" : "E-mailadres"}<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
+        <label>{en ? "What would you like an appointment for?" : "Waarvoor wilt u een afspraak maken?"}
+          <select name="treatment" required defaultValue="">
+            <option value="" disabled>{en ? "Choose an option" : "Kies een optie"}</option>
+            {(en ? treatmentsEn : treatmentsNl).map(([label, path]) => <option key={path} value={path}>{label}</option>)}
+            <option value="advies">{en ? "I’m not sure, I’d like advice" : "Ik weet het nog niet en wil graag advies"}</option>
+            <option value="anders">{en ? "Something else" : "Iets anders"}</option>
+          </select>
+        </label>
+        <label>{en ? "Additional details (optional)" : "Toelichting (optioneel)"}
+          <textarea name="notes" rows={3} maxLength={1000} placeholder={en ? "For example, when is a good time to call you?" : "Bijvoorbeeld: wanneer kunnen we u het beste bellen?"} />
+        </label>
         <div hidden><input name="website" tabIndex={-1} autoComplete="off" /></div>
         <p>{en ? "We will contact you to agree on a date and time." : "Wij nemen contact met u op om een datum en tijd af te spreken."}</p>
         <button type="submit" disabled={status === "sending"}>{status === "sending" ? (en ? "Sending…" : "Verzenden…") : (en ? "Send request" : "Verstuur mijn aanvraag")}</button>

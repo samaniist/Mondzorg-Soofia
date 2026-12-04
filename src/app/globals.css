@@ -1186,7 +1186,8 @@ html[data-calm="true"] [data-tilt], html[data-calm="true"] .treatment-preview im
 .corridor-request h2 { font-size: clamp(1.7rem, 4vw, 2.8rem); margin-bottom: 1.4rem; }
 .corridor-request form { display: grid; gap: 1rem; }
 .corridor-request form > label { display: grid; gap: .35rem; font-weight: 550; }
-.corridor-request form > label input { width: 100%; padding: .8rem 1rem; border: 1px solid #aeb8b6; background: white; color: #233632; border-radius: .65rem; font-size: 1rem; }
+.corridor-request textarea { resize: vertical; }
+.corridor-request form > label :is(input, select, textarea) { width: 100%; padding: .8rem 1rem; border: 1px solid #aeb8b6; background: white; color: #233632; border-radius: .65rem; font-size: 1rem; }
 .corridor-request fieldset { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; border: 0; padding: 0; margin: 0 0 .4rem; }
 .corridor-request legend { font-weight: 550; margin-bottom: .45rem; }
 .corridor-request form button { background: #25403b; color: white; border-radius: 2rem; padding: .9rem 1.6rem; font-weight: 600; justify-self: start; }

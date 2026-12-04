@@ -1,3 +1,4 @@
+import { treatmentsNl } from "@/content/treatment-options";
 import nodemailer from "nodemailer";
 
 const recipient = "swallper@gmail.com";
@@ -22,6 +23,13 @@ export async function POST(request: Request) {
       typeof email !== "string" || email.length > 254 || !emailPattern.test(email) ||
       !["afspraak", "inschrijven"].includes(patient)) return new Response(null, {status: 422});
 
+  const { treatment, notes = "" } = data;
+  const treatmentName = treatment === "advies" ? "Advies gevraagd" :
+    treatment === "anders" ? "Iets anders" : treatmentsNl.find(([, path]) => path === treatment)?.[0];
+  if ((treatment !== undefined && !treatmentName) || typeof notes !== "string" || notes.length > 1000) {
+    return new Response(null, {status: 422});
+  }
+
   const { SMTP_HOST, SMTP_USER, SMTP_PASS } = process.env;
   const port = Number(process.env.SMTP_PORT || 587);
   if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) return new Response(null, {status: 503});
@@ -36,7 +44,8 @@ export async function POST(request: Request) {
       from: {name: "Tandartspraktijk Corridor", address: SMTP_USER}, to: recipient,
       replyTo: {name: name.trim(), address: email},
       subject: "Afspraakaanvraag | Tandartspraktijk Corridor",
-      text: [kind, "", "Naam: " + name.trim(), "Telefoon: " + phone.trim(), "E-mail: " + email].join("\n"),
+      text: [kind, "", "Naam: " + name.trim(), "Telefoon: " + phone.trim(), "E-mail: " + email, "", "Behandeling: " + (treatmentName ?? "Niet opgegeven"),
+        ...(notes.trim() ? ["Toelichting:", notes.trim()] : [])].join("\n"),
     });
     if (result.accepted.includes(recipient)) return new Response(null, {status: 204});
   } catch {

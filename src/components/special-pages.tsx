@@ -26,41 +26,7 @@ import {
 } from "@/content/content";
 import { localizedPath, type Locale } from "@/i18n/config";
 
-const treatmentsNl = [
-  ["Periodieke controles", "/behandelingen/periodieke-controles/", "Regelmatige controles om problemen vroeg op te sporen.", "/wp-content/uploads/2025/10/Periodieke-Controle.jpg"],
-  ["Vullingen", "/behandelingen/vullingen-gaatjes-vullen/", "Een gaatje zorgvuldig herstellen met een passend materiaal.", "/wp-content/uploads/2025/12/Alles-wat-je-moet-weten-over-het-vullen-van-tanden5.jpg"],
-  ["Wortelkanaalbehandeling", "/behandelingen/wortelkanaalbehandeling/", "Geïnfecteerd weefsel behandelen om de tand te behouden.", "/wp-content/uploads/2025/10/Wortelkanaalbehandeling.jpg"],
-  ["Kronen en bruggen", "/behandelingen/kronen-en-bruggen/", "Duurzame oplossingen voor beschadigde of ontbrekende tanden.", "/wp-content/uploads/2025/11/banner03.jpg"],
-  ["Prothese (kunstgebit)", "/behandelingen/prothese-kunstgebit/", "Een verwijderbare vervanging om goed te kauwen en spreken.", "/wp-content/uploads/2025/11/banner04.jpg"],
-  ["Tanden trekken", "/behandelingen/tanden-trekken-extracties/", "Het verwijderen van een tand die niet behouden kan worden.", "/wp-content/uploads/2025/11/banner05.jpg"],
-  ["Aligner (doorzichtige beugel)", "/behandelingen/aligner-doorzichtige-beugel/", "Een bijna onzichtbare beugel die tanden geleidelijk rechtzet.", "/wp-content/uploads/2025/10/Doorzichtige-Beugel​.jpg"],
-  ["Facings", "/behandelingen/facings-voor-een-stralende-glimlach/", "Dunne schalen op de voorkant van tanden.", "/wp-content/uploads/2025/10/Hoe-verloopt-een-behandeling-voor-facings.jpg"],
-  ["Tanden bleken", "/behandelingen/tandenbleken/", "Een cosmetische behandeling om verkleuringen te verminderen.", "/wp-content/uploads/2025/10/Tanden-Bleken​.jpg"],
-  ["Preventie & mondhygiënist", "/behandelingen/preventie-mondhygienist/", "Advies en behandeling om uw mondgezondheid te behouden.", "/wp-content/uploads/2025/10/Mondzorg.jpg"],
-  ["Kindertandheelkunde", "/kindertandheelkunde/", "Tandzorg voor kinderen met aandacht voor comfort.", "/wp-content/uploads/2025/10/Kindertandheelkunde.jpg"],
-  ["Tandvleesbehandeling", "/behandelingen/tandvleesbehandeling-parodontitis/", "Behandeling van tandvleesproblemen en ontsteking.", "/wp-content/uploads/2025/11/banner07.jpg"],
-  ["Pijnloze gebitsreiniging (GBT)", "/behandelingen/pijnloze-gebitsreiniging-gbt/", "Comfortabele reiniging van tanden en tandvlees.", "/wp-content/uploads/2025/11/banner08.jpg"],
-  ["White spots verwijderen", "/behandelingen/white-spots-verwijderen-witte-vlekken/", "Witte vlekken of verkleuringen verminderen.", "/wp-content/uploads/2025/11/banner09.jpg"],
-  ["Angstvrije tandheelkunde", "/behandelingen/angst-tandartsangst/", "Zorg afgestemd op angstige patiënten.", "/wp-content/uploads/2026/01/Bang-voor-de-tandarts2.jpg"],
-] as const;
-
-const treatmentsEn = [
-  ["Periodic check-ups", "/behandelingen/periodieke-controles/", "Regular examinations to detect problems early.", "/wp-content/uploads/2025/10/Periodieke-Controle.jpg"],
-  ["Fillings", "/behandelingen/vullingen-gaatjes-vullen/", "Careful restoration of a cavity with a suitable material.", "/wp-content/uploads/2025/12/Alles-wat-je-moet-weten-over-het-vullen-van-tanden5.jpg"],
-  ["Root canal treatment", "/behandelingen/wortelkanaalbehandeling/", "Treatment of infected tissue to preserve the tooth.", "/wp-content/uploads/2025/10/Wortelkanaalbehandeling.jpg"],
-  ["Crowns and bridges", "/behandelingen/kronen-en-bruggen/", "Durable solutions for damaged or missing teeth.", "/wp-content/uploads/2025/11/banner03.jpg"],
-  ["Dentures", "/behandelingen/prothese-kunstgebit/", "A removable replacement that helps you chew and speak comfortably.", "/wp-content/uploads/2025/11/banner04.jpg"],
-  ["Tooth extraction", "/behandelingen/tanden-trekken-extracties/", "Removal of a tooth that cannot be preserved.", "/wp-content/uploads/2025/11/banner05.jpg"],
-  ["Clear aligners", "/behandelingen/aligner-doorzichtige-beugel/", "A nearly invisible aligner that gradually straightens teeth.", "/wp-content/uploads/2025/10/Doorzichtige-Beugel​.jpg"],
-  ["Veneers", "/behandelingen/facings-voor-een-stralende-glimlach/", "Thin shells placed on the front of teeth.", "/wp-content/uploads/2025/10/Hoe-verloopt-een-behandeling-voor-facings.jpg"],
-  ["Teeth whitening", "/behandelingen/tandenbleken/", "A cosmetic treatment to reduce discolouration.", "/wp-content/uploads/2025/10/Tanden-Bleken​.jpg"],
-  ["Prevention & dental hygiene", "/behandelingen/preventie-mondhygienist/", "Advice and treatment to maintain your oral health.", "/wp-content/uploads/2025/10/Mondzorg.jpg"],
-  ["Paediatric dentistry", "/kindertandheelkunde/", "Dental care for children with attention to comfort.", "/wp-content/uploads/2025/10/Kindertandheelkunde.jpg"],
-  ["Gum treatment", "/behandelingen/tandvleesbehandeling-parodontitis/", "Treatment of gum disease and inflammation.", "/wp-content/uploads/2025/11/banner07.jpg"],
-  ["Comfortable dental cleaning (GBT)", "/behandelingen/pijnloze-gebitsreiniging-gbt/", "Comfortable cleaning of teeth and gums.", "/wp-content/uploads/2025/11/banner08.jpg"],
-  ["White spot treatment", "/behandelingen/white-spots-verwijderen-witte-vlekken/", "Reducing white spots or discolouration.", "/wp-content/uploads/2025/11/banner09.jpg"],
-  ["Dental anxiety care", "/behandelingen/angst-tandartsangst/", "Care tailored to patients with dental anxiety.", "/wp-content/uploads/2026/01/Bang-voor-de-tandarts2.jpg"],
-] as const;
+import { treatmentsNl, treatmentsEn } from "@/content/treatment-options";
 
 function getTreatmentPreviews(locale: Locale): TreatmentPreview[] {
   const treatments = locale === "en" ? treatmentsEn : treatmentsNl;
