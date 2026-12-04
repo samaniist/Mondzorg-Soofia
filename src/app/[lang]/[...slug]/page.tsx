@@ -41,7 +41,7 @@ export default async function ContentPage({ params }: PageProps<"/[lang]/[...slu
   if (path === "/behandelingen/") return <TreatmentsOverview locale={lang} page={page} />;
   if (path === "/ons-team/") return <TeamOverview locale={lang} page={page} />;
   if (path === "/blog/") return <BlogArchive locale={lang} page={page} />;
-  if (path === "/maak-een-afspraak-1/") return <BookingPage locale={lang} page={page} />;
+  if (["/maak-een-afspraak-1/", "/tandarts-veenendaal-maak-direct-een-afspraak/"].includes(path)) return <BookingPage locale={lang} page={page} />;
   if (path === "/contact/") return <ContactPage locale={lang} page={page} />;
   if (path.startsWith("/behandelingen/")) {
     const { html, faqs } = contentForPage(path, lang);

@@ -595,72 +595,54 @@ export function TestimonialsCarousel({ reviews, locale = "nl" }: { reviews: Test
 }
 
 export function BookingChoice({ locale = "nl" }: { locale?: Locale }) {
-  const choices = [
-    {
-      id: "afspraak",
-      label: locale === "en" ? "Existing patient" : "Bestaande patiënt",
-      title: locale === "en" ? "Make an appointment" : "Maak een afspraak",
-      src: "https://internetagenda.vertimart.nl/?id=20619",
-    },
-    {
-      id: "inschrijven",
-      label: locale === "en" ? "New patient" : "Nieuwe patiënt",
-      title: locale === "en" ? "Register with us" : "Schrijf u in",
-      src: "https://internetagenda.vertimart.nl/inschrijven?id=20619",
-    },
-  ];
-  const [active, setActive] = useState(choices[0]);
+  const en = locale === "en";
+  const [patient, setPatient] = useState("inschrijven");
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const busy = useRef(false);
 
   useEffect(() => {
-    const syncHash = () => {
-      if (window.location.hash === "#inschrijven") setActive(choices[1]);
-      if (window.location.hash === "#afspraak") setActive(choices[0]);
-    };
-    const frame = window.requestAnimationFrame(syncHash);
-    window.addEventListener("hashchange", syncHash);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener("hashchange", syncHash);
-    };
-  // The source choices are constant presentation data.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    const sync = () => setPatient(location.hash === "#afspraak" ? "afspraak" : "inschrijven");
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
   }, []);
 
-  return (
-    <section className="booking-panel" id={active.id} aria-labelledby="booking-title">
-      <div className="booking-tabs" role="tablist" aria-label={locale === "en" ? "Choose your appointment type" : "Kies uw afspraaktype"}>
-        {choices.map((choice) => (
-          <button
-            aria-controls="booking-frame"
-            aria-selected={active.id === choice.id}
-            className={active.id === choice.id ? "is-active" : ""}
-            id={`tab-${choice.id}`}
-            key={choice.id}
-            onClick={() => {
-              setActive(choice);
-              window.history.replaceState(null, "", `#${choice.id}`);
-            }}
-            role="tab"
-            type="button"
-          >
-            {choice.label}
-          </button>
-        ))}
-      </div>
-      <div className="booking-frame-wrap">
-        <div className="booking-frame-heading" key={active.id}>
-          <p className="eyebrow">{locale === "en" ? "Secure online calendar" : "Veilige online agenda"}</p>
-          <h2 id="booking-title">{active.title}</h2>
-        </div>
-        <iframe
-          aria-label={active.title}
-          id="booking-frame"
-          key={active.src}
-          loading="lazy"
-          src={active.src}
-          title={active.title}
-        />
-      </div>
-    </section>
-  );
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy.current) return;
+    busy.current = true;
+    const data = Object.fromEntries(new FormData(event.currentTarget));
+    setStatus("sending");
+    try {
+      const result = await fetch("/api/appointment/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...data, patient }),
+      });
+      if (!result.ok) throw new Error();
+      setStatus("sent");
+    } catch {
+      setStatus("error");
+    } finally {
+      busy.current = false;
+    }
+  }
+
+  return <section className="booking-panel corridor-request" id={patient} aria-labelledby="request-title">
+    <h2 id="request-title">{en ? "Request an appointment" : "Vraag een afspraak aan"}</h2>
+    {status === "sent" ? <p role="status">{en ? "Thank you. We received your request and will contact you to arrange an appointment." : "Bedankt! We hebben uw aanvraag ontvangen en nemen contact met u op om een afspraak te plannen."}</p> :
+      <form onSubmit={submit}>
+        <fieldset><legend>{en ? "Are you already a patient?" : "Bent u al patiënt bij ons?"}</legend>
+          {[["inschrijven", en ? "New patient" : "Nieuwe patiënt"], ["afspraak", en ? "Existing patient" : "Bestaande patiënt"]].map(([value,label]) =>
+            <label key={value}><input type="radio" name="kind" checked={patient === value} onChange={() => setPatient(value)} /> {label}</label>)}
+        </fieldset>
+        <label>{en ? "Full name" : "Volledige naam"}<input name="name" autoComplete="name" required maxLength={100} /></label>
+        <label>{en ? "Phone number" : "Telefoonnummer"}<input name="phone" type="tel" autoComplete="tel" required maxLength={30} /></label>
+        <label>{en ? "Email address" : "E-mailadres"}<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
+        <div hidden><input name="website" tabIndex={-1} autoComplete="off" /></div>
+        <p>{en ? "We will contact you to agree on a date and time." : "Wij nemen contact met u op om een datum en tijd af te spreken."}</p>
+        <button type="submit" disabled={status === "sending"}>{status === "sending" ? (en ? "Sending…" : "Verzenden…") : (en ? "Send request" : "Verstuur mijn aanvraag")}</button>
+        {status === "error" && <p role="alert">{en ? "We could not confirm receipt. Please try again or call " : "We konden de ontvangst niet bevestigen. Probeer het opnieuw of bel "}<a href="tel:+31318501376">0318 501376</a>.</p>}
+      </form>}
+  </section>;
 }
