@@ -141,7 +141,7 @@ export function HomePage({ locale }: { locale: Locale }) {
           <p className="eyebrow"><span>01</span> Veenendaal · {en ? "Welcome" : "Welkom"}</p>
           <h1>{en ? <>Dental care that<br /><em>feels calm.</em></> : <>Mondzorg die<br /><em>rustig voelt.</em></>}</h1>
           <div data-story-detail>
-            <p className="story-description">{en ? "Personal dental care. A place where you can feel at ease." : "Persoonlijke mondzorg. Een plek waar u zich op uw gemak mag voelen."}</p>
+            <p className="story-description">{en ? "Personal dental care. A place where you can feel at ease." : "Uw tandarts in Veenendaal, aan de Wolweg 29. Persoonlijke zorg in alle rust."}</p>
             <div className="story-actions"><Link className="button" href={href("/maak-een-afspraak-1/#afspraak")}>{en ? "Make an appointment" : "Maak een afspraak"} <ArrowUpRightIcon /></Link></div>
             <p className="story-note">{en ? "New patients welcome" : "Nieuwe patiënten welkom"}</p>
           </div>

@@ -23,3 +23,10 @@ export function localizedPath(locale: Locale, href: string) {
 export function publicPathFromLocalized(pathname: string) {
   return pathname.replace(/^\/en(?=\/|$)/, "") || "/";
 }
+
+// These articles have no English translation yet.
+export const dutchOnly = new Set([
+  "/kloppende-kiespijn-wat-doen/",
+  "/wat-kost-de-tandarts-tarieven-2026/",
+  "/tandenknarsen-bruxisme-oorzaken-en-oplossingen/",
+]);

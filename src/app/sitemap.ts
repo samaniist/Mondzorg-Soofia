@@ -1,26 +1,20 @@
 import type { MetadataRoute } from "next";
-import { isIndexable, modifiedForPath, pages, redirectPaths, SITE_URL } from "@/content/content";
+import { getPage, isIndexable, localMediaPath, modifiedForPath, pages, redirectPaths, SITE_URL } from "@/content/content";
+import { dutchOnly, localizedPath, locales } from "@/i18n/config";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return pages
-    .filter((page) => {
-      const path = new URL(page.url).pathname;
-      return isIndexable(page) && !redirectPaths.has(path);
-    })
-    .flatMap((page) => {
-      const path = new URL(page.url).pathname;
-      const shared = {
-        lastModified: modifiedForPath(path),
-        changeFrequency: path === "/" ? "weekly" as const : "monthly" as const,
-        priority: path === "/" ? 1 : path.startsWith("/behandelingen/") ? 0.8 : 0.6,
-        images: page.images.map((image) => image.src),
-      };
-      return [{
-        url: page.url,
-        ...shared,
-      }, {
-        url: `${SITE_URL}/en${path === "/" ? "/" : path}`,
-        ...shared,
-      }];
+    .filter((page) => isIndexable(page) && !redirectPaths.has(page.path))
+    .flatMap(({ path }) => {
+      const images = getPage(path)?.images.map(({ src }) =>
+        new URL(localMediaPath(src), SITE_URL).href
+      );
+      return locales
+        .filter((locale) => locale === "nl" || !dutchOnly.has(path))
+        .map((locale) => ({
+          url: new URL(localizedPath(locale, path), SITE_URL).href,
+          lastModified: modifiedForPath(path),
+          images,
+        }));
     });
 }

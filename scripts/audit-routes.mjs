@@ -41,9 +41,14 @@ for (const page of data.pages) {
   const robots = html.match(/<meta name="robots" content="([^"]*)"/i)?.[1] ?? "";
   const shouldNoIndex = page.robots.toLowerCase().includes("noindex");
   if (shouldNoIndex !== robots.includes("noindex")) errors.push(`${path}: robots mismatch (${robots})`);
-  if (!html.includes('<link rel="canonical"')) errors.push(`${path}: canonical missing`);
+  if (!html.includes(`<link rel="canonical" href="https://tandarts-corridor.nl${path}"`)) errors.push(path + ": wrong canonical");
+  if (/<a [^>]*href="\/(?:en\/)?nl\//.test(html)) errors.push(path + ": internal locale leaked into public link");
   results.push({ path, status: response.status, kind: shouldNoIndex ? "noindex" : "index" });
 
+  if (!englishPages[path]) {
+    if (/<link[^>]+hreflang="en"/i.test(html)) errors.push(path + ": missing translation advertised");
+    continue;
+  }
   const englishResponse = await fetch(`${origin}/en${path}`, { redirect: "manual" });
   const englishHtml = await englishResponse.text();
   if (englishResponse.status !== 200) errors.push(`/en${path}: expected 200, got ${englishResponse.status}`);
@@ -53,12 +58,14 @@ for (const page of data.pages) {
 
 const sitemapResponse = await fetch(`${origin}/sitemap.xml`);
 const sitemap = await sitemapResponse.text();
+if (sitemap.includes("mondzorgpraktijkveenendaal.nl")) errors.push("Legacy domain in sitemap");
 const sitemapUrls = new Set([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]));
 const expectedSitemap = new Set(data.pages
   .filter((page) => !page.robots.toLowerCase().includes("noindex") && !redirects.has(new URL(page.url).pathname))
   .flatMap((page) => {
     const path = new URL(page.url).pathname;
-    return [page.url, `${new URL(page.url).origin}/en${path}`];
+    const url = "https://tandarts-corridor.nl" + path;
+    return englishPages[path] ? [url, "https://tandarts-corridor.nl/en" + path] : [url];
   }));
 for (const url of expectedSitemap) if (!sitemapUrls.has(url)) errors.push(`sitemap missing ${url}`);
 for (const url of sitemapUrls) if (!expectedSitemap.has(url)) errors.push(`sitemap has unexpected ${url}`);

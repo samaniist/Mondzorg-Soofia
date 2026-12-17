@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   async redirects() {
     return [
+      { source: "/home/", destination: "/", statusCode: 301 },
       { source: "/algemene-tandheelkunde/", destination: "/behandelingen/", statusCode: 301 },
       { source: "/maak-een-afspraak-2/", destination: "/maak-een-afspraak-1/", statusCode: 301 },
       { source: "/afspraak-maken/", destination: "/maak-een-afspraak-1/", statusCode: 301 },

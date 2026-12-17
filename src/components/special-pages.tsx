@@ -1,3 +1,4 @@
+import { dutchOnly } from "@/i18n/config";
 import { treatmentImages } from "@/content/treatment-images";
 import { teamNl, teamEn } from "@/content/team";
 import Image from "next/image";
@@ -89,6 +90,7 @@ export function TeamOverview({ page, locale }: { page: ExportedPage; locale: Loc
 export function BlogArchive({ page, locale }: { page: ExportedPage; locale: Locale }) {
   const en = locale === "en";
   const posts = pages
+    .filter((candidate) => !en || !dutchOnly.has(candidate.path))
     .filter((candidate) => postSlugs.has(candidate.path.split("/").filter(Boolean).at(-1) ?? ""))
     .map((candidate) => getPage(candidate.path, locale) ?? candidate);
   return (

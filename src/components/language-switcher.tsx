@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { localizedPath, type Locale } from "@/i18n/config";
+import { dutchOnly, localizedPath, type Locale } from "@/i18n/config";
 import { getTranslations } from "@/i18n/translations";
 
 export function LanguageSwitcher({ locale, className = "" }: { locale: Locale; className?: string }) {
-  const pathname = usePathname();
+  const pathname = usePathname().replace(/^\/nl(?=\/|$)/, "") || "/";
   const copy = getTranslations(locale);
 
   return (
@@ -22,7 +22,7 @@ export function LanguageSwitcher({ locale, className = "" }: { locale: Locale; c
       <span aria-hidden="true" />
       <Link
         aria-current={locale === "en" ? "page" : undefined}
-        href={localizedPath("en", pathname)}
+        href={localizedPath("en", dutchOnly.has(pathname) ? "/blog/" : pathname)}
         hrefLang="en"
         lang="en"
       >

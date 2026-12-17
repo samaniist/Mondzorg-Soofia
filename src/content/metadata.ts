@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { SITE_URL, type ExportedPage } from "./content";
-import { localizedPath, publicPathFromLocalized, type Locale } from "@/i18n/config";
+import { localMediaPath, SITE_URL, type ExportedPage } from "./content";
+import { dutchOnly, localizedPath, publicPathFromLocalized, type Locale } from "@/i18n/config";
 
 const descriptionOverrides: Record<string, string> = {
   "/behandelingen/tanden-trekken-extracties/":
@@ -15,7 +15,7 @@ export function metadataForPage(page: ExportedPage, locale: Locale = "nl"): Meta
   const index = !page.robots.toLowerCase().includes("noindex");
   const follow = !page.robots.toLowerCase().includes("nofollow");
   const description = (locale === "nl" ? descriptionOverrides[path] : undefined) || page.metaDescription || undefined;
-  const image = page.images[0]?.src;
+  const image = page.images[0]?.src && new URL(localMediaPath(page.images[0].src), SITE_URL).href;
   const canonicalPath = localizedPath(locale, path);
   const canonical = `${SITE_URL}${canonicalPath === "/" ? "" : canonicalPath}`;
   const dutchUrl = `${SITE_URL}${path === "/" ? "" : path}`;
@@ -29,7 +29,7 @@ export function metadataForPage(page: ExportedPage, locale: Locale = "nl"): Meta
       canonical,
       languages: {
         "nl-NL": dutchUrl,
-        en: englishUrl,
+        ...(dutchOnly.has(path) ? {} : { en: englishUrl }),
         "x-default": dutchUrl,
       },
     },

@@ -125,6 +125,14 @@ export function TreatmentPage({
   );
 }
 
+const readingLinks: Record<string, [string, string, string]> = {
+  "/wanneer-vullingen-vervangen/": ["/behandelingen/vullingen-gaatjes-vullen/", "Een vulling laten controleren", "Have a filling checked"],
+  "/waarom-tanden-pijn-bij-koude-of-warme-dranken/": ["/behandelingen/periodieke-controles/", "Gebitscontrole in Veenendaal", "Dental check-ups in Veenendaal"],
+  "/risico-tanden-bleken/": ["/behandelingen/tandenbleken/", "Tanden bleken in Veenendaal", "Teeth whitening in Veenendaal"],
+  "/leeftijd-eerste-tandartsbezoek/": ["/kindertandheelkunde/", "Tandzorg voor kinderen", "Children’s dental care"],
+  "/porseleinen-of-composiet/": ["/behandelingen/facings-voor-een-stralende-glimlach/", "Facings bij Corridor", "Veneers at Corridor"],
+};
+
 export function BlogPost({
   page,
   html,
@@ -139,6 +147,7 @@ export function BlogPost({
   locale: Locale;
 }) {
   const image = page.images[0];
+  const related = readingLinks[localizedPath("nl", new URL(page.url).pathname)];
   return (
     <article className="page-layout article-layout">
       <div className="shell article-hero">
@@ -158,6 +167,11 @@ export function BlogPost({
         <aside className="article-side" data-reveal>
           <p className="eyebrow">{locale === "en" ? "Reading guide" : "Leeswijzer"}</p>
           <p>{locale === "en" ? "Clear information about oral health, treatment and prevention." : "Heldere uitleg over mondgezondheid, behandeling en preventie."}</p>
+          {related && (
+            <p><Link className="arrow-link" href={localizedPath(locale, related[0])}>
+              {locale === "en" ? related[2] : related[1]} <ArrowUpRightIcon />
+            </Link></p>
+          )}
           <Link className="arrow-link" href={localizedPath(locale, "/blog/")}>{locale === "en" ? "Back to the journal" : "Terug naar het journal"} <ArrowUpRightIcon /></Link>
         </aside>
         <div>

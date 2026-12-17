@@ -11,14 +11,14 @@ import {
 } from "@/components/special-pages";
 import { contentForPage, getPage, pages, redirectPaths } from "@/content/content";
 import { metadataForPage } from "@/content/metadata";
-import { isLocale } from "@/i18n/config";
+import { dutchOnly, isLocale } from "@/i18n/config";
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
   return pages
     .filter((page) => page.path !== "/" && !redirectPaths.has(page.path))
-    .flatMap((page) => ["nl", "en"].map((lang) => ({
+    .flatMap((page) => (dutchOnly.has(page.path) ? ["nl"] : ["nl", "en"]).map((lang) => ({
       lang,
       slug: page.path.split("/").filter(Boolean),
     })));
