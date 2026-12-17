@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getPage, isIndexable, localMediaPath, modifiedForPath, pages, redirectPaths, SITE_URL } from "@/content/content";
+import { getPage, isIndexable, localMediaPath, pages, redirectPaths, SITE_URL } from "@/content/content";
 import { dutchOnly, localizedPath, locales } from "@/i18n/config";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -13,7 +13,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
         .filter((locale) => locale === "nl" || !dutchOnly.has(path))
         .map((locale) => ({
           url: new URL(localizedPath(locale, path), SITE_URL).href,
-          lastModified: modifiedForPath(path),
           images,
         }));
     });
