@@ -146,7 +146,7 @@ export function ContactPage({ page, locale }: { page: ExportedPage; locale: Loca
   return (
     <main id="hoofdinhoud" className="page-layout contact-page">
       <div className="shell contact-heading">
-        <PageHeader page={page} eyebrow={en ? "We are here to help" : "Wij zijn klaar om u te helpen"} intro={en ? "Have a question, need an appointment or prefer to talk things through? Contact us." : "Een vraag, een afspraak of behoefte aan rustig overleg? Neem contact met ons op."} />
+        <PageHeader page={page} eyebrow={en ? "We are here to help" : "Wij zijn klaar om u te helpen"} intro={en ? "Tandartspraktijk Corridor was formerly Mondzorgpraktijk Veenendaal. Our address is still Wolweg 29." : "Tandartspraktijk Corridor heette voorheen Mondzorgpraktijk Veenendaal. U vindt ons nog steeds aan de Wolweg 29."} />
       </div>
       <section className="shell contact-grid">
         <div className="contact-details" data-reveal>
@@ -156,7 +156,7 @@ export function ContactPage({ page, locale }: { page: ExportedPage; locale: Loca
             <p><span>{en ? "Phone" : "Telefoon"}</span><a href="tel:+31318501376">0318 501376</a></p>
             <p><span>Email</span><a href="mailto:info@tandarts-corridor.nl">info@tandarts-corridor.nl</a></p>
           </address>
-          <p className="contact-note">{en ? "Open five days a week. Call for our current opening hours." : "5 dagen per week geopend. Bel voor de actuele openingstijden."}</p>
+          <p className="contact-note">{en ? "Monday to Friday, 08:30–17:00. Closed at weekends." : "Maandag t/m vrijdag van 08:30 tot 17:00 uur. In het weekend gesloten."}</p>
           <Link className="button" data-magnetic href={localizedPath(locale, "/maak-een-afspraak-1/")}>{en ? "Make an appointment" : "Maak een afspraak"} <ArrowUpRightIcon /></Link>
         </div>
         <div className="map-frame" data-reveal>

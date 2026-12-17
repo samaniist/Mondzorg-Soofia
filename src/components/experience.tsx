@@ -369,7 +369,7 @@ function getClinicStatus(locale: Locale): ClinicStatus {
   const minutes = Number(value("hour")) * 60 + Number(value("minute"));
   const isWeekday = dayIndex >= 1 && dayIndex <= 5;
   const isOpen = isWeekday && minutes >= 8 * 60 + 30 && minutes < 17 * 60;
-  const todayHours = isWeekday ? "08:30–17:00" : dayIndex === 6 ? (locale === "en" ? "By appointment only" : "Alleen op afspraak") : (locale === "en" ? "Closed" : "Gesloten");
+  const todayHours = isWeekday ? "08:30–17:00" : (locale === "en" ? "Closed" : "Gesloten");
 
   let nextOpen = "";
   if (!isOpen) {
@@ -602,10 +602,18 @@ export function BookingChoice({ locale = "nl" }: { locale?: Locale }) {
   const busy = useRef(false);
 
   useEffect(() => {
-    const sync = () => setPatient(location.hash === "#afspraak" ? "afspraak" : "inschrijven");
+    const sync = () => {
+      const kind = location.hash === "#afspraak" ? "afspraak" : "inschrijven";
+      setPatient(kind);
+      if (location.hash === "#" + kind) document.querySelector(".corridor-request")?.scrollIntoView();
+    };
     sync();
     window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
+    window.addEventListener("popstate", sync);
+    return () => {
+      window.removeEventListener("hashchange", sync);
+      window.removeEventListener("popstate", sync);
+    };
   }, []);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -635,7 +643,10 @@ export function BookingChoice({ locale = "nl" }: { locale?: Locale }) {
       <form onSubmit={submit}>
         <fieldset><legend>{en ? "Are you already a patient?" : "Bent u al patiënt bij ons?"}</legend>
           {[["inschrijven", en ? "New patient" : "Nieuwe patiënt"], ["afspraak", en ? "Existing patient" : "Bestaande patiënt"]].map(([value,label]) =>
-            <label key={value}><input type="radio" name="kind" checked={patient === value} onChange={() => setPatient(value)} /> {label}</label>)}
+            <label key={value}><input type="radio" name="kind" checked={patient === value} onChange={() => {
+              setPatient(value);
+              window.history.replaceState(null, "", "#" + value);
+            }} /> {label}</label>)}
         </fieldset>
         <label>{en ? "Full name" : "Volledige naam"}<input name="name" autoComplete="name" required maxLength={100} /></label>
         <label>{en ? "Phone number" : "Telefoonnummer"}<input name="phone" type="tel" autoComplete="tel" required maxLength={30} /></label>

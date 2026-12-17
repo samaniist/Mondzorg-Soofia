@@ -77,7 +77,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.1 3.4 9.3 8 7.7 9.4c.8 2.1 2.8 4.1 4.9 4.9l1.4-1.6 4.6 2.2-.5 3.2c-.2 1.2-1.2 2-2.4 2C9.2 20.1 3.9 14.8 3.9 8.3c0-1.2.8-2.2 2-2.4l1.2-2.5Z" /></svg>
                 <span>0318 501376</span>
               </a>
-              <Link className="button button-small" data-magnetic href={href("/maak-een-afspraak-1/")}>{copy.appointment}</Link>
+              <a className="button button-small" data-magnetic href={href("/maak-een-afspraak-1/#inschrijven")}>{lang === "en" ? "New patient" : "Inschrijven"}</a>
             </div>
             <details className="mobile-menu">
               <summary aria-label={copy.openMenu}>
@@ -157,7 +157,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.1 3.4 9.3 8 7.7 9.4c.8 2.1 2.8 4.1 4.9 4.9l1.4-1.6 4.6 2.2-.5 3.2c-.2 1.2-1.2 2-2.4 2C9.2 20.1 3.9 14.8 3.9 8.3c0-1.2.8-2.2 2-2.4l1.2-2.5Z" /></svg>
             <span>{copy.callUs}</span>
           </a>
-          <Link href={href("/maak-een-afspraak-1/")}>{copy.makeAppointment} <ArrowUpRightIcon /></Link>
+          <a href={href("/maak-een-afspraak-1/#inschrijven")}>{lang === "en" ? "New patient" : "Inschrijven"} <ArrowUpRightIcon /></a>
         </div>
         <span className="cursor-follower" data-cursor-follower data-visible="false" aria-hidden="true" />
         <MotionDirector />

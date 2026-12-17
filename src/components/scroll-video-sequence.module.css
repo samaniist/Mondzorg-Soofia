@@ -45,6 +45,7 @@
   .panel :global(.story-actions) :global(.button) { width: 100%; justify-content: space-between; }
   .panel :global(.story-actions) :global(.text-link) { min-height: 2.9rem; padding-block: .55rem; }
 }
+.panel :global(.story-note) a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -12px; font-size: .82rem; text-decoration: underline; text-underline-offset: .25em; }
 .panel :global(.story-note) { margin: 1.2rem 0 0; font-size: .7rem; color: #e7d4ac; }
 .panel :global(.story-welcome) { display: flex; flex-wrap: wrap; gap: .45rem 1.2rem; margin: 1.4rem 0 0; padding: 0; list-style: none; max-width: 35rem; font-size: .8rem; color: #ede5d4; }
 .panel :global(.story-welcome) li { display: flex; align-items: center; gap: .6rem; }

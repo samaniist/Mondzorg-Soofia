@@ -9,8 +9,8 @@ import { ArrowUpRightIcon } from "@/components/ui-icons";
 import { displayTitle, getPage, getWordPressItem, localMediaPath } from "@/content/content";
 import { localizedPath, type Locale } from "@/i18n/config";
 
-const googleReviewRating = "4,7";
-const googleReviewCount = 55;
+// Google Maps, Wolweg 29 · 2026-12-17
+const googleReviewCount = 76;
 
 const faqsNl = [
   {
@@ -138,12 +138,12 @@ export function HomePage({ locale }: { locale: Locale }) {
 
       <ScrollVideoSequence locale={locale}>
         <div>
-          <p className="eyebrow"><span>01</span> Veenendaal · {en ? "Welcome" : "Welkom"}</p>
+          <p className="eyebrow"><span>01</span> {en ? "Dentist in Veenendaal" : "Tandarts in Veenendaal"}</p>
           <h1>{en ? <>Dental care that<br /><em>feels calm.</em></> : <>Mondzorg die<br /><em>rustig voelt.</em></>}</h1>
           <div data-story-detail>
-            <p className="story-description">{en ? "Personal dental care. A place where you can feel at ease." : "Uw tandarts in Veenendaal, aan de Wolweg 29. Persoonlijke zorg in alle rust."}</p>
-            <div className="story-actions"><Link className="button" href={href("/maak-een-afspraak-1/#afspraak")}>{en ? "Make an appointment" : "Maak een afspraak"} <ArrowUpRightIcon /></Link></div>
-            <p className="story-note">{en ? "New patients welcome" : "Nieuwe patiënten welkom"}</p>
+            <p className="story-description">{en ? "New patients are welcome at Wolweg 29. We take time for you." : "Nieuwe patiënten zijn welkom aan de Wolweg 29. Wij nemen de tijd voor u."}</p>
+            <div className="story-actions"><Link className="button" href={href("/maak-een-afspraak-1/#inschrijven")}>{en ? "Register as a new patient" : "Nieuwe patiënt aanmelden"} <ArrowUpRightIcon /></Link></div>
+            <p className="story-note"><Link href={href("/maak-een-afspraak-1/#afspraak")}>{en ? "Existing patient? Request an appointment" : "Al patiënt? Vraag een afspraak aan"}</Link></p>
           </div>
         </div>
         <div>
@@ -177,8 +177,8 @@ export function HomePage({ locale }: { locale: Locale }) {
           <h2>{en ? <>You are<br /><em>welcome here.</em></> : <>U bent<br /><em>welkom.</em></>}</h2>
           <div data-story-detail>
             <p className="story-description story-description-small">{en ? "Children, adults and people with disabilities are all welcome. Personal care, also when a dental visit feels daunting." : "Kinderen, volwassenen en mensen met een beperking zijn welkom. Persoonlijke zorg, ook als u een tandartsbezoek spannend vindt."}</p>
-            <ul className="story-welcome"><li>{en ? "New patients welcome" : "Nieuwe patiënten welkom"}</li><li>{en ? "No waiting list" : "Geen wachtlijst"}</li><li>{en ? "Open five days a week" : "5 dagen per week geopend"}</li><li>{en ? "Small-scale & personal" : "Kleinschalig & persoonlijk"}</li></ul>
-            <div className="story-actions"><Link className="button" href={href("/maak-een-afspraak-1/#afspraak")}>{en ? "Make an appointment" : "Maak een afspraak"} <ArrowUpRightIcon /></Link><Link className="text-link" href={href("/maak-een-afspraak-1/#inschrijven")}>{en ? "Register as a patient" : "Schrijf u in"}</Link></div>
+            <ul className="story-welcome"><li>{en ? "New patients welcome" : "Nieuwe patiënten welkom"}</li><li>{en ? "Central location" : "Centraal gelegen"}</li><li>{en ? "Open five days a week" : "5 dagen per week geopend"}</li><li>{en ? "Small-scale & personal" : "Kleinschalig & persoonlijk"}</li></ul>
+            <div className="story-actions"><Link className="button" href={href("/maak-een-afspraak-1/#inschrijven")}>{en ? "Register as a new patient" : "Nieuwe patiënt aanmelden"} <ArrowUpRightIcon /></Link><Link className="text-link" href={href("/maak-een-afspraak-1/#afspraak")}>{en ? "Existing patient" : "Al patiënt"}</Link></div>
             <div className="story-status"><LiveClinicStatus locale={locale} /></div>
             <a className="text-link" href="tel:+31318501376">0318 501376</a>
           </div>
@@ -270,7 +270,7 @@ export function HomePage({ locale }: { locale: Locale }) {
             <p className="eyebrow">{en ? "Patient stories" : "Ervaringen"}</p>
             <h2 id="reviews-title">{en ? <>Care you<br />can <em>feel.</em></> : <>Aandacht die<br />u <em>voelt.</em></>}</h2>
             <p className="reviews-intro">{en ? "Our patients share what personal care means to them." : "Onze patiënten vertellen wat persoonlijke zorg voor hen betekent."}</p>
-            <div className="review-score"><strong>{googleReviewRating}<small> / 5</small></strong><span className="stars" aria-hidden="true">★★★★★</span><span>{googleReviewCount} {en ? "Google reviews" : "Google-reviews"}</span></div>
+            <a className="review-score" title={en ? "Google rating on 17 December 2026. View current reviews" : "Google-score op 17 december 2026. Bekijk actuele reviews"} href="https://www.google.com/maps?cid=12290489061683577691" target="_blank" rel="noopener noreferrer"><strong>{en ? "4.8" : "4,8"}<small> / 5</small></strong><span className="stars" aria-hidden="true">★★★★★</span><span>{googleReviewCount} {en ? "Google reviews" : "Google-reviews"} ↗</span></a>
           </div>
           <div className="reviews-feature" data-reveal="mask"><TestimonialsCarousel locale={locale} reviews={reviews} /></div>
         </div>
@@ -329,13 +329,13 @@ export function HomePage({ locale }: { locale: Locale }) {
             <p className="eyebrow">{en ? "Welcome to Veenendaal" : "Welkom in Veenendaal"}</p>
             <h2>{en ? <>Your next step?<br /><em>We are here.</em></> : <>Uw volgende stap?<br /><em>Wij staan klaar.</em></>}</h2>
             <div className="actions">
-              <Link className="button button-light" href={href("/maak-een-afspraak-1/#afspraak")}>{en ? "Request an appointment" : "Vraag een afspraak aan"} <ArrowUpRightIcon /></Link>
+              <Link className="button button-light" href={href("/maak-een-afspraak-1/#afspraak")}>{en ? "Existing patient appointment" : "Afspraak voor bestaande patiënten"} <ArrowUpRightIcon /></Link>
               <a className="text-link text-link-light" href="tel:+31318501376">0318 501376</a>
             </div>
           </div>
           <div className="visit-details">
-            <div><p className="eyebrow">{en ? "Find us" : "U vindt ons hier"}</p><address>Wolweg 29<br />3901 TD Veenendaal</address><a className="arrow-link" href="https://www.google.com/maps/dir/?api=1&destination=Wolweg%2029%2C%203901%20TD%20Veenendaal" target="_blank" rel="noopener noreferrer">{en ? "Get directions" : "Plan uw route"} <ArrowUpRightIcon /></a></div>
-            <div><p className="eyebrow">{en ? "Opening hours" : "Openingstijden"}</p><p>{en ? "Monday – Friday" : "Maandag – vrijdag"}<br />08:30 – 17:00</p><p className="visit-hours-note">{en ? "Saturday: dental hygienist by appointment." : "Zaterdag: mondhygiënist op afspraak."}</p><Link className="text-link" href={href("/contact/")}>{en ? "All contact details" : "Alle contactgegevens"}</Link></div>
+            <div><p className="eyebrow">{en ? "Find us" : "U vindt ons hier"}</p><address>Wolweg 29<br />3901 TD Veenendaal</address><p className="visit-hours-note">{en ? "Tandartspraktijk Corridor was formerly Mondzorgpraktijk Veenendaal. Our address is still Wolweg 29." : "Tandartspraktijk Corridor heette voorheen Mondzorgpraktijk Veenendaal. U vindt ons nog steeds aan de Wolweg 29."}</p><a className="arrow-link" href="https://www.google.com/maps/dir/?api=1&destination=Wolweg%2029%2C%203901%20TD%20Veenendaal" target="_blank" rel="noopener noreferrer">{en ? "Get directions" : "Plan uw route"} <ArrowUpRightIcon /></a></div>
+            <div><p className="eyebrow">{en ? "Opening hours" : "Openingstijden"}</p><p>{en ? "Monday – Friday" : "Maandag – vrijdag"}<br />08:30 – 17:00</p><p className="visit-hours-note">{en ? "Closed at weekends." : "In het weekend gesloten."}</p><Link className="text-link" href={href("/contact/")}>{en ? "All contact details" : "Alle contactgegevens"}</Link></div>
           </div>
         </div>
       </section>
