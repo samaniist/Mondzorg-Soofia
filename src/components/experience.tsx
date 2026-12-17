@@ -1,5 +1,6 @@
 "use client";
 
+import { recordAcceptedRequest } from "./measurement";
 import { treatmentsNl, treatmentsEn } from "@/content/treatment-options";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -595,7 +596,15 @@ export function TestimonialsCarousel({ reviews, locale = "nl" }: { reviews: Test
   );
 }
 
-export function BookingChoice({ locale = "nl" }: { locale?: Locale }) {
+export function BookingChoice({ locale = "nl", initialTreatment = "" }: { locale?: Locale; initialTreatment?: string }) {
+  const treatment = useRef<HTMLSelectElement>(null);
+  const panel = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (initialTreatment && treatment.current && !treatment.current.value) {
+      treatment.current.value = initialTreatment;
+    }
+  }, [initialTreatment]);
   const en = locale === "en";
   const [patient, setPatient] = useState("inschrijven");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -620,7 +629,10 @@ export function BookingChoice({ locale = "nl" }: { locale?: Locale }) {
     event.preventDefault();
     if (busy.current) return;
     busy.current = true;
-    const data = Object.fromEntries(new FormData(event.currentTarget));
+    const form = new FormData(event.currentTarget);
+    const measure = form.has("measure");
+    form.delete("measure");
+    const data = Object.fromEntries(form);
     setStatus("sending");
     try {
       const result = await fetch("/api/appointment/", {
@@ -628,8 +640,16 @@ export function BookingChoice({ locale = "nl" }: { locale?: Locale }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...data, patient }),
       });
-      if (!result.ok) throw new Error();
+      if (result.status !== 204) throw new Error();
       setStatus("sent");
+      requestAnimationFrame(() => panel.current?.scrollIntoView({ block: "center" }));
+      if (measure) {
+        try {
+          recordAcceptedRequest();
+        } catch {
+          // A blocked tag must never make the patient resend an accepted request.
+        }
+      }
     } catch {
       setStatus("error");
     } finally {
@@ -637,7 +657,7 @@ export function BookingChoice({ locale = "nl" }: { locale?: Locale }) {
     }
   }
 
-  return <section className="booking-panel corridor-request" id={patient} aria-labelledby="request-title">
+  return <section ref={panel} className="booking-panel corridor-request" id={patient} aria-labelledby="request-title">
     <h2 id="request-title">{en ? "Request an appointment" : "Vraag een afspraak aan"}</h2>
     {status === "sent" ? <p role="status">{en ? "Thank you. We received your request and will contact you to arrange an appointment." : "Bedankt! We hebben uw aanvraag ontvangen en nemen contact met u op om een afspraak te plannen."}</p> :
       <form onSubmit={submit}>
@@ -652,7 +672,7 @@ export function BookingChoice({ locale = "nl" }: { locale?: Locale }) {
         <label>{en ? "Phone number" : "Telefoonnummer"}<input name="phone" type="tel" autoComplete="tel" required maxLength={30} /></label>
         <label>{en ? "Email address" : "E-mailadres"}<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
         <label>{en ? "What would you like an appointment for?" : "Waarvoor wilt u een afspraak maken?"}
-          <select name="treatment" required defaultValue="">
+          <select ref={treatment} name="treatment" required defaultValue="">
             <option value="" disabled>{en ? "Choose an option" : "Kies een optie"}</option>
             {(en ? treatmentsEn : treatmentsNl).map(([label, path]) => <option key={path} value={path}>{label}</option>)}
             <option value="advies">{en ? "I’m not sure, I’d like advice" : "Ik weet het nog niet en wil graag advies"}</option>
@@ -663,9 +683,16 @@ export function BookingChoice({ locale = "nl" }: { locale?: Locale }) {
           <textarea name="notes" rows={3} maxLength={1000} placeholder={en ? "For example, when is a good time to call you?" : "Bijvoorbeeld: wanneer kunnen we u het beste bellen?"} />
         </label>
         <div hidden><input name="website" tabIndex={-1} autoComplete="off" /></div>
+        <div className="measure-choice"><label><input type="checkbox" name="measure" /> {en ? "Optional: I allow Google Ads to use cookies and click identifiers to measure this request. No form details are shared." : "Optioneel: ik geef toestemming voor Google Ads-cookies en klik-ID’s om deze aanvraag te meten. Ingevulde gegevens delen we niet met Google."}</label> <a href="https://business.safety.google/privacy/" target="_blank" rel="noopener noreferrer">{en ? "Privacy information" : "Privacyinformatie"}</a></div>
         <p>{en ? "We will contact you to agree on a date and time." : "Wij nemen contact met u op om een datum en tijd af te spreken."}</p>
         <button type="submit" disabled={status === "sending"}>{status === "sending" ? (en ? "Sending…" : "Verzenden…") : (en ? "Send request" : "Verstuur mijn aanvraag")}</button>
         {status === "error" && <p role="alert">{en ? "We could not confirm receipt. Please try again or call " : "We konden de ontvangst niet bevestigen. Probeer het opnieuw of bel "}<a href="tel:+31318501376">0318 501376</a>.</p>}
       </form>}
   </section>;
+}
+
+export function RegistrationLink({ locale, ...props }: { locale: Locale } & React.ComponentProps<"a">) {
+  const path = usePathname();
+  const href = path.endsWith("/welkom/") ? "#aanvraag" : localizedPath(locale, "/maak-een-afspraak-1/#inschrijven");
+  return <a {...props} href={href} />;
 }

@@ -1,0 +1,58 @@
+.page { background:var(--color-canvas); padding:clamp(1.7rem,4vw,4rem) 0 6rem; }
+.grid,.band { width:min(92%,78rem); margin:auto; display:grid; grid-template-columns:1fr 1fr; gap:clamp(2rem,5vw,5rem); align-items:start; }
+.grid > * { min-width:0 }
+.intro { padding-top:1rem }
+.label {display:flex; align-items:center; gap:.7rem; font-size:.71rem; letter-spacing:.14em; text-transform:uppercase; font-weight:700; margin-bottom:1.55rem}
+.label:before {content:""; width:9px; height:9px; border-radius:50%; background:#477456; box-shadow:0 0 0 4px #47745616; margin-left:4px}
+.page h1 { font-size:clamp(3.2rem,5.75vw,5.25rem); line-height:.97; }
+.page h1 em { color:#846832 }
+.copy { max-width:32rem; font-size:clamp(1rem,1.3vw,1.15rem); line-height:1.65; margin:1.2rem 0 1.6rem; }
+.photo { position:relative; margin:0; aspect-ratio:1.55; border-radius:1.2rem; overflow:hidden; background:#ddd6ca }
+.photo img { object-fit:cover; object-position:50% 30% }
+.photo figcaption {position:absolute; inset:auto 0 0; color:white; padding:4rem 1.4rem 1.1rem; background:linear-gradient(transparent,#101b15cf); font-size:1.1rem; font-weight:650}
+.photo span {display:block; font-size:.8rem; font-weight:450}
+.proof {display:flex; justify-content:space-between; flex-wrap:wrap; gap:.45rem; margin-top:1rem; font-size:.89rem; font-weight:650}
+.proof b {color:#936d25}
+.proof a:hover,.band a {text-decoration:underline}
+.form {scroll-margin-top:6rem}
+.form section {background:#fffdfa; border-radius:1.3rem; padding:clamp(1.25rem,2.7vw,2.5rem); box-shadow:0 16px 54px #34281709; border-color:#dfdad0}
+.form h2 {font-size:clamp(2rem,3vw,2.8rem); margin-bottom:1.3rem}
+.form form {grid-template-columns:repeat(2,minmax(0,1fr)); gap:.82rem 1rem; font-size:.88rem}
+.form form > * {grid-column:1/-1;min-width:0}
+.form form > label:has(input[type=tel]),.form form > label:has(input[type=email]) {grid-column:auto}
+.form form > label :is(input,textarea,select){min-width:0; padding:.62rem .8rem; border-radius:.5rem}
+.form textarea {height:4.7rem}
+.form form p {font-size:.82rem;margin:0}
+.form form button {width:100%;border-radius:.7rem;background:#253e31;font-size:1rem;cursor:pointer}
+.form form button:hover {background:#355540}
+.form form button:disabled {opacity:.65}
+.form [role=status] {color:var(--color-success); font-size:1.15rem}
+.band {margin-block:4rem; border-block:1px solid var(--color-line); padding-block:3rem}
+.band .label:before {display:none}
+.band h2,.faq h2 {font-size:clamp(2.4rem,4vw,3.8rem); margin-bottom:1rem}
+.band a {font-weight:600; font-size:.92rem}
+.people {display:flex;gap:clamp(.65rem,2vw,1.6rem); margin-bottom:1.3rem}
+.people img {width:clamp(3.7rem,6vw,5.4rem); aspect-ratio:1; object-fit:cover; object-position:center 15%; border-radius:50%}
+.people figcaption {text-align:center;font-size:.81rem;margin-top:.4rem}
+.faq {width:min(92%,49rem); margin:auto}
+.faq details {border-bottom:1px solid var(--color-line)}
+.faq summary {padding:1.2rem 0;cursor:pointer;font-weight:600;display:flex;justify-content:space-between;gap:1rem}
+.faq summary:after {content:"+"}
+.faq details[open] summary:after {content:"−"}
+.faq a {margin-top:2rem}
+.jump {display:none}
+@media(max-width:880px){
+ .grid,.band {max-width:38rem;grid-template-columns:1fr;gap:1.7rem}
+ .intro {padding:0}
+ .page h1 {font-size:clamp(2.45rem,11.3vw,4.6rem)}
+ .copy {margin:.8rem 0 1rem;font-size:.98rem}
+ .jump {display:flex;justify-content:space-between;align-items:center;background:#243d31;color:white;padding:.9rem 1.15rem;border-radius:.65rem;font-weight:650;margin-bottom:1rem}
+ .photo {aspect-ratio:1.95}
+ .photo figcaption {padding:2rem .9rem .65rem;font-size:.92rem}
+ .photo span {font-size:.72rem}
+ .proof {font-size:.8rem}
+ .band {margin-block:2.5rem; padding-block:2rem}
+ .label {margin-bottom:1.1rem;font-size:.66rem}
+}
+@media(max-width:540px){.form form {grid-template-columns:minmax(0,1fr)}.form section{padding:1.2rem 1rem}.form fieldset{gap:.55rem .8rem}}
+.photo[data-view="general"] img {object-position:center top}

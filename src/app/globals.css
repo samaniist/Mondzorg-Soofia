@@ -1192,3 +1192,7 @@ html[data-calm="true"] [data-tilt], html[data-calm="true"] .treatment-preview im
 .corridor-request legend { font-weight: 550; margin-bottom: .45rem; }
 .corridor-request form button { background: #25403b; color: white; border-radius: 2rem; padding: .9rem 1.6rem; font-weight: 600; justify-self: start; }
 .corridor-request :focus-visible { outline: 2px solid #835d22; outline-offset: 3px; }
+
+.corridor-request .measure-choice { font-size: .78rem; line-height: 1.55; color: #48554e; }
+.measure-choice input { vertical-align: middle; margin-right: .25rem; width: 1rem; height: 1rem; accent-color: var(--color-forest); }
+.measure-choice a { text-decoration: underline; }

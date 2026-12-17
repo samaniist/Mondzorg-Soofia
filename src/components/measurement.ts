@@ -1,0 +1,48 @@
+// One event per accepted request. Never pass form values to the Google tag.
+const destination = "AW-11087819178/UzQGCPjYnIAdEKrjiqcp";
+const tag = destination.split("/")[0];
+
+declare global {
+  interface Window { dataLayer?: IArguments[] }
+}
+
+function enqueue(...args: unknown[]) {
+  // gtag consumes the arguments object, not an array.
+  void args;
+  // eslint-disable-next-line prefer-rest-params -- required by the gtag queue format
+  (window.dataLayer ??= []).push(arguments);
+}
+
+export function recordAcceptedRequest() {
+  const clean = new URL(location.pathname.startsWith("/en/") ? "/en/" : "/", location.origin);
+  const query = new URLSearchParams(location.search);
+  for (const key of ["gclid", "wbraid", "gbraid"]) {
+    const value = query.get(key);
+    if (value && /^[A-Za-z0-9._~-]{1,512}$/.test(value)) clean.searchParams.set(key, value);
+  }
+  const context = {
+    page_location: clean.href,
+    page_referrer: "",
+    page_title: "Corridor",
+    allow_ad_personalization_signals: false,
+    allow_enhanced_conversions: false,
+    send_page_view: false,
+  };
+  if (!document.getElementById("corridor-ads")) {
+    enqueue("consent", "default", {
+      ad_storage: "granted", ad_user_data: "granted",
+      analytics_storage: "denied", ad_personalization: "denied",
+    });
+    enqueue("js", new Date());
+    enqueue("config", tag, context);
+    const script = document.createElement("script");
+    script.id = "corridor-ads";
+    script.src = "https://www.googletagmanager.com/gtag/js?id=" + tag;
+    script.async = true;
+    script.referrerPolicy = "no-referrer";
+    document.head.appendChild(script);
+  }
+  enqueue("event", "conversion", {
+    ...context, send_to: destination, transaction_id: crypto.randomUUID(),
+  });
+}
