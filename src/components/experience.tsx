@@ -596,7 +596,7 @@ export function TestimonialsCarousel({ reviews, locale = "nl" }: { reviews: Test
   );
 }
 
-export function BookingChoice({ locale = "nl", initialTreatment = "" }: { locale?: Locale; initialTreatment?: string }) {
+export function BookingChoice({ locale = "nl", initialTreatment = "", landing }: { locale?: Locale; initialTreatment?: string; landing?: "general" | "family" | "calm" }) {
   const treatment = useRef<HTMLSelectElement>(null);
   const panel = useRef<HTMLElement>(null);
 
@@ -638,14 +638,14 @@ export function BookingChoice({ locale = "nl", initialTreatment = "" }: { locale
       const result = await fetch("/api/appointment/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, patient }),
+        body: JSON.stringify({ ...data, patient, landing }),
       });
       if (result.status !== 204) throw new Error();
       setStatus("sent");
       requestAnimationFrame(() => panel.current?.scrollIntoView({ block: "center" }));
       if (measure) {
         try {
-          recordAcceptedRequest();
+          recordAcceptedRequest(result.headers.get("X-Request-Receipt"));
         } catch {
           // A blocked tag must never make the patient resend an accepted request.
         }

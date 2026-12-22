@@ -13,7 +13,7 @@ function enqueue(...args: unknown[]) {
   (window.dataLayer ??= []).push(arguments);
 }
 
-export function recordAcceptedRequest() {
+export function recordAcceptedRequest(receipt: string | null) {
   const clean = new URL(location.pathname.startsWith("/en/") ? "/en/" : "/", location.origin);
   const query = new URLSearchParams(location.search);
   for (const key of ["gclid", "wbraid", "gbraid"]) {
@@ -43,6 +43,6 @@ export function recordAcceptedRequest() {
     document.head.appendChild(script);
   }
   enqueue("event", "conversion", {
-    ...context, send_to: destination, transaction_id: crypto.randomUUID(),
+    ...context, send_to: destination, transaction_id: receipt || crypto.randomUUID(),
   });
 }

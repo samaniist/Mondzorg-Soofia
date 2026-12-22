@@ -8,19 +8,19 @@ import s from "./welcome.module.css";
 
 const variants = {
   general: {
-    nl: ["Uw tandarts in", "Veenendaal", "Op zoek naar een nieuwe tandarts? Bij ons aan de Wolweg 29 nemen we de tijd om u te leren kennen."],
+    nl: ["Uw tandarts in", "Veenendaal", "Nieuwe tandarts in Veenendaal gezocht? Meld u aan bij Tandartspraktijk Corridor aan de Wolweg 29. We nemen contact op om uw eerste afspraak te plannen."],
     en: ["Your dentist in", "Veenendaal", "Looking for a new dentist? At Wolweg 29, we take the time to get to know you."],
     photo: "/wp-content/uploads/2025/10/Cristian-Zandi.jpg",
     service: "",
   },
   family: {
-    nl: ["Met uw kind", "naar de tandarts", "Eerst even rondkijken, dan samen de stoel proberen. We laten uw kind op eigen tempo wennen aan de praktijk in Veenendaal."],
+    nl: ["Tandarts voor", "kinderen", "Eerste tandartsbezoek in Veenendaal? Bij Corridor mag uw kind eerst rondkijken en de stoel proberen. Vul als ouder uw eigen contactgegevens in."],
     en: ["Your child’s", "first visits", "A look around, a turn in the chair. We give children time to feel comfortable at our Veenendaal practice."],
     photo: "/wp-content/uploads/2026/02/kindertandarts-veenendaal-poetsen.jpg",
     service: "/kindertandheelkunde/",
   },
   calm: {
-    nl: ["Naar de tandarts", "op uw tempo", "Spannend om weer te gaan? Vertel ons wat u prettig vindt. We bespreken elke stap vooraf en nemen de tijd voor uw vragen."],
+    nl: ["Angst voor", "de tandarts?", "Bij Corridor in Veenendaal bepaalt u het tempo. Ook als u al jaren niet bent geweest, luisteren we eerst en bespreken we elke stap vooraf."],
     en: ["Dental visits", "at your pace", "Nervous about coming back? Tell us what helps. We can talk through each step and take time for your questions."],
     photo: "/wp-content/uploads/2025/10/Mondzorgpraktijk-Veenendaal-001.jpg",
     service: "/behandelingen/angst-tandartsangst/",
@@ -42,10 +42,20 @@ export function Welcome({ locale, variant }: { locale: Locale; variant: keyof ty
     ["Ik zie op tegen de behandeling. Wat kan ik doen?", "Vertel het ons wanneer we u bellen. We bespreken wat u spannend vindt en hoeveel uitleg u bij elke stap wilt."],
     ["Is dit dezelfde praktijk als voorheen?", "Ja. Mondzorgpraktijk Veenendaal heet nu Tandartspraktijk Corridor. Ons adres en telefoonnummer zijn hetzelfde gebleven."],
   ];
+  if (variant === "calm") {
+    faq.unshift(en
+      ? ["Do I need to describe my anxiety online?", "No. Leave the optional notes blank if you prefer. You can talk to us when we call to arrange your visit."]
+      : ["Moet ik mijn tandartsangst op het formulier uitleggen?", "Nee. U mag de toelichting leeg laten. Als we contact opnemen om uw afspraak te plannen, kunt u rustig vertellen wat u nodig heeft."]);
+  }
+  if (variant === "family") {
+    faq.unshift(en
+      ? ["Whose details should I enter?", "Use the parent’s or guardian’s phone number and email. No personal details about your child are needed here."]
+      : ["Welke gegevens vul ik als ouder in?", "Vul uw eigen naam, telefoonnummer en e-mailadres in. Gegevens van uw kind zijn hier niet nodig."]);
+  }
   return <main className={s.page} id="hoofdinhoud">
     <div className={s.grid}>
       <section className={s.intro}>
-        <p className={s.label}>{en ? "New patients welcome" : "Nieuwe patiënten welkom"}</p>
+        <p className={s.label}>{en ? "New patients welcome" : "Nieuwe patiënten welkom"} · Veenendaal</p>
         <h1>{title}<br/><em>{accent}</em></h1>
         <p className={s.copy}>{intro}</p>
         <a className={s.jump} href="#aanvraag">{en ? "Request a visit" : "Afspraak aanvragen"} <span>↓</span></a>
@@ -59,7 +69,7 @@ export function Welcome({ locale, variant }: { locale: Locale; variant: keyof ty
         </div>
       </section>
       <div id="aanvraag" className={s.form}>
-        <BookingChoice locale={locale} initialTreatment={item.service} />
+        <BookingChoice locale={locale} initialTreatment={item.service} landing={variant} />
       </div>
     </div>
     <section className={s.band}>

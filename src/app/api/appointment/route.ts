@@ -38,16 +38,19 @@ export async function POST(request: Request) {
     auth: {user: SMTP_USER, pass: SMTP_PASS},
     connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 20000,
   });
+  const receipt = crypto.randomUUID().replaceAll("-", "").slice(0, 16);
+  const source = data.landing === "general" ? "Welkom 1" : data.landing === "family" ? "Welkom 2"
+    : data.landing === "calm" ? "Welkom 3" : "Afspraakpagina";
   const kind = patient === "afspraak" ? "Bestaande patiënt" : "Nieuwe patiënt";
   try {
     const result = await mail.sendMail({
       from: {name: "Tandartspraktijk Corridor", address: SMTP_USER}, to: recipient,
       replyTo: {name: name.trim(), address: email},
-      subject: "Afspraakaanvraag | Tandartspraktijk Corridor",
-      text: [kind, "", "Naam: " + name.trim(), "Telefoon: " + phone.trim(), "E-mail: " + email, "", "Behandeling: " + (treatmentName ?? "Niet opgegeven"),
+      subject: "Afspraakaanvraag | Tandartspraktijk Corridor - " + receipt,
+      text: [kind, "Formulier: " + source, "", "Naam: " + name.trim(), "Telefoon: " + phone.trim(), "E-mail: " + email, "", "Behandeling: " + (treatmentName ?? "Niet opgegeven"),
         ...(notes.trim() ? ["Toelichting:", notes.trim()] : [])].join("\n"),
     });
-    if (result.accepted.includes(recipient)) return new Response(null, {status: 204});
+    if (result.accepted.includes(recipient)) return new Response(null, {status: 204, headers: { "X-Request-Receipt": receipt }});
   } catch {
     // The form retains entered details if the mail provider does not confirm acceptance.
   }
