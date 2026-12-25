@@ -1,6 +1,7 @@
 "use client";
 
-import { recordAcceptedRequest } from "./measurement";
+import { getRequestChannel, recordAcceptedRequest } from "./measurement";
+import booking from "./booking.module.css";
 import { treatmentsNl, treatmentsEn } from "@/content/treatment-options";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -597,16 +598,14 @@ export function TestimonialsCarousel({ reviews, locale = "nl" }: { reviews: Test
 }
 
 export function BookingChoice({ locale = "nl", initialTreatment = "", landing }: { locale?: Locale; initialTreatment?: string; landing?: "general" | "family" | "calm" }) {
-  const treatment = useRef<HTMLSelectElement>(null);
   const panel = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    if (initialTreatment && treatment.current && !treatment.current.value) {
-      treatment.current.value = initialTreatment;
-    }
-  }, [initialTreatment]);
   const en = locale === "en";
   const [patient, setPatient] = useState("inschrijven");
+  const isNew = patient === "inschrijven";
+  const [expanded, setExpanded] = useState(false);
+  const [treatment, setTreatment] = useState(initialTreatment);
+  const options = en ? treatmentsEn : treatmentsNl;
+  const selectedLabel = options.find(([, path]) => path === treatment)?.[0];
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const busy = useRef(false);
 
@@ -632,13 +631,15 @@ export function BookingChoice({ locale = "nl", initialTreatment = "", landing }:
     const form = new FormData(event.currentTarget);
     const measure = form.has("measure");
     form.delete("measure");
+    // The clinic API accepts an omitted treatment but rejects an empty selection.
+    if (!form.get("treatment")) form.delete("treatment");
     const data = Object.fromEntries(form);
     setStatus("sending");
     try {
       const result = await fetch("/api/appointment/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, patient, landing }),
+        body: JSON.stringify({ ...data, patient, landing, channel: getRequestChannel(measure) }),
       });
       if (result.status !== 204) throw new Error();
       setStatus("sent");
@@ -657,35 +658,56 @@ export function BookingChoice({ locale = "nl", initialTreatment = "", landing }:
     }
   }
 
-  return <section ref={panel} className="booking-panel corridor-request" id={patient} aria-labelledby="request-title">
-    <h2 id="request-title">{en ? "Request an appointment" : "Vraag een afspraak aan"}</h2>
+  return <section ref={panel} className={`booking-panel corridor-request ${booking.panel}`} id={patient} aria-labelledby="request-title">
+    <h2 id="request-title">{isNew
+      ? (en ? "Request a first visit" : "Eerste afspraak aanvragen")
+      : (en ? "Request an appointment" : "Vraag een afspraak aan")}</h2>
     {status === "sent" ? <p role="status">{en ? "Thank you. We received your request and will contact you to arrange an appointment." : "Bedankt! We hebben uw aanvraag ontvangen en nemen contact met u op om een afspraak te plannen."}</p> :
-      <form onSubmit={submit}>
-        <fieldset><legend>{en ? "Are you already a patient?" : "Bent u al patiënt bij ons?"}</legend>
+      <form method="post" action="/api/appointment/" onSubmit={submit}>
+        <fieldset className={booking.kind}><legend className="sr-only">{en ? "Are you already a patient?" : "Bent u al patiënt bij ons?"}</legend>
           {[["inschrijven", en ? "New patient" : "Nieuwe patiënt"], ["afspraak", en ? "Existing patient" : "Bestaande patiënt"]].map(([value,label]) =>
-            <label key={value}><input type="radio" name="kind" checked={patient === value} onChange={() => {
+            <label key={value}><input type="radio" name="kind" value={value} checked={patient === value} onChange={() => {
               setPatient(value);
               window.history.replaceState(null, "", "#" + value);
             }} /> {label}</label>)}
         </fieldset>
-        <label>{en ? "Full name" : "Volledige naam"}<input name="name" autoComplete="name" required maxLength={100} /></label>
-        <label>{en ? "Phone number" : "Telefoonnummer"}<input name="phone" type="tel" autoComplete="tel" required maxLength={30} /></label>
-        <label>{en ? "Email address" : "E-mailadres"}<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
-        <label>{en ? "What would you like an appointment for?" : "Waarvoor wilt u een afspraak maken?"}
-          <select ref={treatment} name="treatment" required defaultValue="">
-            <option value="" disabled>{en ? "Choose an option" : "Kies een optie"}</option>
-            {(en ? treatmentsEn : treatmentsNl).map(([label, path]) => <option key={path} value={path}>{label}</option>)}
-            <option value="advies">{en ? "I’m not sure, I’d like advice" : "Ik weet het nog niet en wil graag advies"}</option>
-            <option value="anders">{en ? "Something else" : "Iets anders"}</option>
-          </select>
-        </label>
-        <label>{en ? "Additional details (optional)" : "Toelichting (optioneel)"}
-          <textarea name="notes" rows={3} maxLength={1000} placeholder={en ? "For example, when is a good time to call you?" : "Bijvoorbeeld: wanneer kunnen we u het beste bellen?"} />
-        </label>
+        <div className={booking.fields}>
+          <label>{en ? "Full name" : "Volledige naam"}<input name="name" autoComplete="name" required maxLength={100} /></label>
+          <label>{en ? "Phone number" : "Telefoonnummer"}<input name="phone" type="tel" autoComplete="tel" required minLength={6} maxLength={30}
+            pattern="(?=(?:[^0-9]*[0-9]){6})[0-9+ .\(\)\-]+"
+            title={en ? "At least six digits, e.g. 06 12345678" : "Minimaal zes cijfers, bijvoorbeeld 06 12345678"} /></label>
+          <label>{en ? "Email address" : "E-mailadres"}<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
+        </div>
+        {isNew && <button className={booking.disclosure} type="button" aria-expanded={expanded}
+          aria-controls="visit-details" onClick={() => setExpanded(!expanded)}>
+          {selectedLabel
+            ? <span>{selectedLabel} · {en ? "Edit" : "Wijzigen"}</span>
+            : <span>{en ? "Treatment or notes (optional)" : "Behandeling of toelichting (optioneel)"}</span>}
+          <ChevronDownIcon />
+        </button>}
+        <div className={booking.fields} id="visit-details" hidden={isNew && !expanded}>
+          <label>{isNew ? (en ? "Treatment (optional)" : "Behandeling (optioneel)")
+            : (en ? "What would you like an appointment for?" : "Waarvoor wilt u een afspraak maken?")}
+            <select name="treatment" required={!isNew} value={treatment} onChange={event => setTreatment(event.target.value)}>
+              <option value="" disabled={!isNew}>{isNew ? (en ? "Discuss later" : "Later bespreken") : (en ? "Choose an option" : "Kies een optie")}</option>
+              {options.map(([label, path]) => <option key={path} value={path}>{label}</option>)}
+              <option value="advies">{en ? "I’m not sure, I’d like advice" : "Ik weet het nog niet en wil graag advies"}</option>
+              <option value="anders">{en ? "Something else" : "Iets anders"}</option>
+            </select>
+          </label>
+          <label>{en ? "Additional details (optional)" : "Toelichting (optioneel)"}
+            <textarea name="notes" rows={2} maxLength={1000} placeholder={en ? "For example, when is a good time to call you?" : "Bijvoorbeeld: wanneer kunnen we u het beste bellen?"} />
+          </label>
+        </div>
         <div hidden><input name="website" tabIndex={-1} autoComplete="off" /></div>
-        <div className="measure-choice"><label><input type="checkbox" name="measure" /> {en ? "Optional: I allow Google Ads to use cookies and click identifiers to measure this request. No form details are shared." : "Optioneel: ik geef toestemming voor Google Ads-cookies en klik-ID’s om deze aanvraag te meten. Ingevulde gegevens delen we niet met Google."}</label> <a href="https://business.safety.google/privacy/" target="_blank" rel="noopener noreferrer">{en ? "Privacy information" : "Privacyinformatie"}</a></div>
-        <p>{en ? "We will contact you to agree on a date and time." : "Wij nemen contact met u op om een datum en tijd af te spreken."}</p>
-        <button type="submit" disabled={status === "sending"}>{status === "sending" ? (en ? "Sending…" : "Verzenden…") : (en ? "Send request" : "Verstuur mijn aanvraag")}</button>
+        <div className={`measure-choice ${booking.measure}`}>
+          <p>{en ? "We count requests by source without contact details. We only use Google Ads measurement with your consent." : "We tellen aanvragen per kanaal zonder contactgegevens. Meten via Google Ads doen we alleen met uw toestemming."}</p>
+          <label><input type="checkbox" name="measure" />{en ? "Allow Google Ads cookies and click IDs to measure this request (optional)." : "Google Ads mag deze aanvraag meten met cookies en klik-ID’s (optioneel)."}</label>{" "}
+          <a href="https://business.safety.google/privacy/" target="_blank" rel="noopener noreferrer">{en ? "Privacy information" : "Privacyinformatie"}</a>
+        </div>
+        <button type="submit" disabled={status === "sending"}>{status === "sending" ? (en ? "Sending…" : "Verzenden…")
+          : isNew ? (en ? "Request my first visit" : "Vraag mijn eerste afspraak aan") : (en ? "Send request" : "Verstuur mijn aanvraag")}</button>
+        <p className={booking.hint}>{en ? "We’ll contact you to agree on a date and time." : "We nemen contact op om uw afspraak te plannen."}</p>
         {status === "error" && <p role="alert">{en ? "We could not confirm receipt. Please try again or call " : "We konden de ontvangst niet bevestigen. Probeer het opnieuw of bel "}<a href="tel:+31318501376">0318 501376</a>.</p>}
       </form>}
   </section>;
@@ -694,5 +716,5 @@ export function BookingChoice({ locale = "nl", initialTreatment = "", landing }:
 export function RegistrationLink({ locale, ...props }: { locale: Locale } & React.ComponentProps<"a">) {
   const path = usePathname();
   const href = path.endsWith("/welkom/") ? "#aanvraag" : localizedPath(locale, "/maak-een-afspraak-1/#inschrijven");
-  return <a {...props} href={href} />;
+  return <Link {...props} href={href} />;
 }

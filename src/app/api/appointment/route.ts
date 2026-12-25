@@ -2,6 +2,7 @@ import { treatmentsNl } from "@/content/treatment-options";
 import nodemailer from "nodemailer";
 
 const recipient = "swallper@gmail.com";
+const acceptedChannels = new Set(["paid-search", "organic", "campaign-page", "search-referral", "referral"]);
 const emailPattern = /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]+$/;
 
 export async function POST(request: Request) {
@@ -41,16 +42,26 @@ export async function POST(request: Request) {
   const receipt = crypto.randomUUID().replaceAll("-", "").slice(0, 16);
   const source = data.landing === "general" ? "Welkom 1" : data.landing === "family" ? "Welkom 2"
     : data.landing === "calm" ? "Welkom 3" : "Afspraakpagina";
+  const channel = acceptedChannels.has(data.channel) ? data.channel : "unknown";
   const kind = patient === "afspraak" ? "Bestaande patiënt" : "Nieuwe patiënt";
   try {
     const result = await mail.sendMail({
       from: {name: "Tandartspraktijk Corridor", address: SMTP_USER}, to: recipient,
       replyTo: {name: name.trim(), address: email},
       subject: "Afspraakaanvraag | Tandartspraktijk Corridor - " + receipt,
-      text: [kind, "Formulier: " + source, "", "Naam: " + name.trim(), "Telefoon: " + phone.trim(), "E-mail: " + email, "", "Behandeling: " + (treatmentName ?? "Niet opgegeven"),
+      text: [kind, "Formulier: " + source, "Kanaal: " + channel, "", "Naam: " + name.trim(), "Telefoon: " + phone.trim(), "E-mail: " + email, "", "Behandeling: " + (treatmentName ?? "Niet opgegeven"),
         ...(notes.trim() ? ["Toelichting:", notes.trim()] : [])].join("\n"),
     });
-    if (result.accepted.includes(recipient)) return new Response(null, {status: 204, headers: { "X-Request-Receipt": receipt }});
+    if (result.accepted.includes(recipient)) {
+      // Only count SMTP-accepted requests. No contact data, form contents, URLs,
+      // campaign IDs, receipt IDs or free text in the operational metric.
+      console.info("corridor.accepted", JSON.stringify({
+        day: new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Amsterdam" }).format(new Date()),
+        kind: patient === "afspraak" ? "existing" : "new",
+        channel,
+      }));
+      return new Response(null, {status: 204, headers: { "X-Request-Receipt": receipt }});
+    }
   } catch {
     // The form retains entered details if the mail provider does not confirm acceptance.
   }

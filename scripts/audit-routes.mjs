@@ -8,6 +8,7 @@ const wordpressPages = JSON.parse(await readFile(new URL("src/content/wordpress-
 const wordpressPosts = JSON.parse(await readFile(new URL("src/content/wordpress-posts.json", root), "utf8"));
 const englishPages = JSON.parse(await readFile(new URL("src/content/english-pages.json", root), "utf8"));
 const origin = process.env.AUDIT_ORIGIN || "http://localhost:3000";
+const site = "https://tandarts-corridor.nl";
 const redirects = new Map([
   ["/algemene-tandheelkunde/", "/behandelingen/"],
   ["/maak-een-afspraak-2/", "/maak-een-afspraak-1/"],
@@ -16,6 +17,24 @@ const redirects = new Map([
 
 const errors = [];
 const results = [];
+const inbound = new Map();
+const knownPaths = new Set(data.pages.flatMap(({ url }) => {
+  const { pathname } = new URL(url);
+  if (redirects.has(pathname)) return [];
+  return englishPages[pathname] ? [pathname, "/en" + pathname] : [pathname];
+}));
+
+function checkPublicLinks(path, html) {
+  if (!html.includes(`<link rel="canonical" href="${site}${path}"`)) errors.push(path + ": wrong canonical");
+  for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/gi)) {
+    const url = new URL(href, site + path);
+    if (url.hostname === "mondzorgpraktijkveenendaal.nl") errors.push(path + ": old domain in link " + href);
+    if (url.origin !== site || /\.[a-z0-9]+$/i.test(url.pathname)) continue;
+    if (!knownPaths.has(url.pathname)) errors.push(path + ": unrecognized internal destination " + href);
+    if (!inbound.has(url.pathname)) inbound.set(url.pathname, new Set());
+    inbound.get(url.pathname).add(path);
+  }
+}
 const decode = (value) => value
   .replace(/&amp;/g, "&")
   .replace(/&#x27;|&#39;/g, "'")
@@ -41,8 +60,7 @@ for (const page of data.pages) {
   const robots = html.match(/<meta name="robots" content="([^"]*)"/i)?.[1] ?? "";
   const shouldNoIndex = page.robots.toLowerCase().includes("noindex");
   if (shouldNoIndex !== robots.includes("noindex")) errors.push(`${path}: robots mismatch (${robots})`);
-  if (!html.includes(`<link rel="canonical" href="https://tandarts-corridor.nl${path}"`)) errors.push(path + ": wrong canonical");
-  if (/<a [^>]*href="\/(?:en\/)?nl\//.test(html)) errors.push(path + ": internal locale leaked into public link");
+  checkPublicLinks(path, html);
   results.push({ path, status: response.status, kind: shouldNoIndex ? "noindex" : "index" });
 
   if (!englishPages[path]) {
@@ -51,9 +69,39 @@ for (const page of data.pages) {
   }
   const englishResponse = await fetch(`${origin}/en${path}`, { redirect: "manual" });
   const englishHtml = await englishResponse.text();
+  checkPublicLinks("/en" + path, englishHtml);
   if (englishResponse.status !== 200) errors.push(`/en${path}: expected 200, got ${englishResponse.status}`);
   if (!englishHtml.includes('<html lang="en"')) errors.push(`/en${path}: document language is not English`);
   if (!englishPages[path]?.title) errors.push(`/en${path}: English content is missing`);
+}
+
+// Check the specific double-locale paths reported by Search Console.
+for (const slug of ["behandelingen/kronen-en-bruggen", "bang-voor-de-tandarts", "preventieve-mondzorg-gezondheid"]) {
+  const source = `/en/nl/${slug}/`;
+  const target = `/en/${slug}/`;
+  const response = await fetch(origin + source + "?ref=audit", { redirect: "manual" });
+  const location = new URL(response.headers.get("location") || "/", origin);
+  if (response.status !== 301 || location.href !== new URL(target + "?ref=audit", origin).href || !knownPaths.has(target)) {
+    errors.push(`${source}: expected a single 301 to ${target} preserving query parameters`);
+  }
+}
+
+for (const [guide, service] of [
+  ["wanneer-vullingen-vervangen", "vullingen-gaatjes-vullen"],
+  ["waarom-tanden-pijn-bij-koude-of-warme-dranken", "periodieke-controles"],
+  ["risico-tanden-bleken", "tandenbleken"],
+  ["symptomen-problemen-verstandskies", "tanden-trekken-extracties"],
+  ["porseleinen-of-composiet", "facings-voor-een-stralende-glimlach"],
+  ["bang-voor-de-tandarts", "angst-tandartsangst"],
+]) {
+  for (const prefix of ["", "/en"]) {
+    const article = `${prefix}/${guide}/`;
+    const treatment = `${prefix}/behandelingen/${service}/`;
+    if (!inbound.get(article)?.has(treatment)) errors.push(`${treatment}: missing guide ${article}`);
+  }
+}
+if (!inbound.get("/wat-kost-de-tandarts-tarieven-2026/")?.has("/informatie/")) {
+  errors.push("Fee information missing link to the Dutch guide");
 }
 
 const sitemapResponse = await fetch(`${origin}/sitemap.xml`);

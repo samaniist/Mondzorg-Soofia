@@ -2,6 +2,36 @@
 const destination = "AW-11087819178/UzQGCPjYnIAdEKrjiqcp";
 const tag = destination.split("/")[0];
 
+// Keep only a coarse source in page memory across Next.js navigations.
+// A campaign page alone is not proof of a paid click. No cookies or storage.
+function entryChannel() {
+  if (typeof window === "undefined") return "unknown";
+  const url = new URL(window.location.href);
+  const medium = url.searchParams.get("utm_medium")?.toLowerCase();
+  if (medium && ["cpc", "ppc", "paidsearch", "gads"].includes(medium)) return "paid-search";
+  if (medium === "organic") return "organic";
+  if (/^\/(?:en\/)?welkom\/?$/.test(url.pathname)) return "campaign-page";
+  if (!document.referrer) return "unknown";
+  try {
+    const ref = new URL(document.referrer);
+    if (ref.origin === url.origin) return "unknown";
+    return /(^|\.)(google\.(nl|com|de|be|co\.uk)|bing\.com|duckduckgo\.com|search\.yahoo\.com)$/.test(ref.hostname)
+      ? "search-referral" : "referral";
+  } catch {
+    return "unknown";
+  }
+}
+
+const entry = entryChannel();
+
+export function getRequestChannel(consented: boolean) {
+  if (consented) {
+    const params = new URLSearchParams(location.search);
+    if (["gclid", "wbraid", "gbraid"].some(key => !!params.get(key))) return "paid-search";
+  }
+  return entry;
+}
+
 declare global {
   interface Window { dataLayer?: IArguments[] }
 }

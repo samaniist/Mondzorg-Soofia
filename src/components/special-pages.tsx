@@ -188,6 +188,7 @@ export function GenericPage({ page, locale }: { page: ExportedPage; locale: Loca
     return <BlogPost locale={locale} page={page} html={html} faqs={faqs} date={item?.date} />;
   }
   const image = page.images[0];
+  const isInformation = path === "/informatie/";
   return (
     <main id="hoofdinhoud" className="page-layout generic-page">
       <div className="shell generic-page-hero">
@@ -202,8 +203,22 @@ export function GenericPage({ page, locale }: { page: ExportedPage; locale: Loca
         </aside>
         <div>
           <EditorialFlag page={page} />
-          <RichContent html={html || richTextHtml(page.text)} locale={locale} />
-          <FaqBlock items={faqs} locale={locale} />
+          {isInformation ? (
+            <section className="rich-content">
+              <h2>{en ? "Dental fees" : "Tandartskosten"}</h2>
+              <p>
+                <Link href="/wat-kost-de-tandarts-tarieven-2026/" hrefLang="nl">
+                  {en ? "Read the 2026 dental fees guide in Dutch" : "Bekijk de tarieven en vergoedingen voor 2026"}
+                </Link>
+              </p>
+              <p>
+                <Link href={localizedPath(locale, "/contact/")}>
+                  {en ? "Ask the practice about fees, insurance or payment" : "Stel een vraag over kosten, verzekering of betaling"}
+                </Link>
+              </p>
+            </section>
+          ) : <RichContent html={html || richTextHtml(page.text)} locale={locale} />}
+          <FaqBlock items={isInformation ? faqs.filter(({ question }) => question !== "Tarieven") : faqs} locale={locale} />
         </div>
       </div>
     </main>

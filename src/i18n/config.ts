@@ -14,14 +14,15 @@ export function localizedPath(locale: Locale, href: string) {
   const match = href.match(/^([^?#]*)(.*)$/);
   const rawPath = match?.[1] || "/";
   const suffix = match?.[2] || "";
-  const withoutLocale = rawPath.replace(/^\/en(?=\/|$)/, "") || "/";
+  const withoutLocale = publicPathFromLocalized(rawPath);
 
   if (locale === defaultLocale) return `${withoutLocale}${suffix}`;
   return `${withoutLocale === "/" ? "/en/" : `/en${withoutLocale}`}${suffix}`;
 }
 
 export function publicPathFromLocalized(pathname: string) {
-  return pathname.replace(/^\/en(?=\/|$)/, "") || "/";
+  // Next can expose the internal /nl rewrite during static rendering.
+  return pathname.replace(/^(?:\/(?:en|nl))+(?=\/|$)/, "") || "/";
 }
 
 // These articles have no English translation yet.

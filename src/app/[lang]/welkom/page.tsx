@@ -6,10 +6,10 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[la
   const { lang } = await params;
   const { v } = await searchParams;
   const en = lang === "en";
-  const title = v === "2" ? (en ? "Children’s dentist" : "Tandarts voor kinderen")
-    : v === "3" ? (en ? "Dental anxiety care" : "Hulp bij tandartsangst")
-    : (en ? "Dentist" : "Tandarts");
-  return { title: title + " in Veenendaal | Tandartspraktijk Corridor", robots: { index: false, follow: true } };
+  const title = v === "2" ? (en ? "Children’s dentist in Veenendaal" : "Tandarts voor kinderen in Veenendaal")
+    : v === "3" ? (en ? "Dental anxiety care in Veenendaal" : "Hulp bij tandartsangst in Veenendaal")
+    : (en ? "Dentist in Veenendaal" : "Tandarts Veenendaal");
+  return { title: title + " | Tandartspraktijk Corridor", robots: { index: false, follow: true } };
 }
 
 export default async function Landing({ params, searchParams }: PageProps<"/[lang]/welkom">) {

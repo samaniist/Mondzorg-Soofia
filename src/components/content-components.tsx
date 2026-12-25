@@ -90,6 +90,8 @@ export function TreatmentPage({
   locale: Locale;
 }) {
   const image = page.images[0];
+  const path = localizedPath("nl", new URL(page.url).pathname);
+  const guide = treatmentGuides[path];
   return (
     <article className="page-layout treatment-detail">
       <div className="shell treatment-hero">
@@ -113,6 +115,11 @@ export function TreatmentPage({
           <p className="eyebrow">{locale === "en" ? "Calm & clear" : "Rust & duidelijkheid"}</p>
           <p>{locale === "en" ? "We take the time to explain your treatment and tailor your care to your situation." : "We nemen de tijd om de behandeling uit te leggen en stemmen de zorg af op uw situatie."}</p>
           <a className="arrow-link" href="tel:+31318501376">{locale === "en" ? "Discuss your question" : "Bespreek uw vraag"} <ArrowUpRightIcon /></a>
+          {guide && (
+            <p><Link className="arrow-link" href={localizedPath(locale, guide[0])}>
+              {locale === "en" ? guide[2] : guide[1]} <ArrowUpRightIcon />
+            </Link></p>
+          )}
         </aside>
         <div>
           <EditorialFlag page={page} />
@@ -125,7 +132,20 @@ export function TreatmentPage({
   );
 }
 
+const treatmentGuides: Record<string, [string, string, string]> = {
+  "/behandelingen/vullingen-gaatjes-vullen/": ["/wanneer-vullingen-vervangen/", "Wanneer een vulling vervangen?", "When to replace a filling"],
+  "/behandelingen/periodieke-controles/": ["/waarom-tanden-pijn-bij-koude-of-warme-dranken/", "Pijn bij warme of koude dranken", "Tooth pain with hot or cold drinks"],
+  "/behandelingen/tandenbleken/": ["/risico-tanden-bleken/", "Risico’s van tanden bleken", "Teeth whitening risks"],
+  "/behandelingen/tanden-trekken-extracties/": ["/symptomen-problemen-verstandskies/", "Klachten bij een verstandskies", "Wisdom tooth problems"],
+  "/behandelingen/facings-voor-een-stralende-glimlach/": ["/porseleinen-of-composiet/", "Composiet of porselein?", "Composite or porcelain?"],
+  "/behandelingen/angst-tandartsangst/": ["/bang-voor-de-tandarts/", "Tips bij tandartsangst", "Tips for dental anxiety"],
+};
+
 const readingLinks: Record<string, [string, string, string]> = {
+  "/symptomen-problemen-verstandskies/": ["/behandelingen/periodieke-controles/", "Uw gebit laten controleren", "Dental check-ups in Veenendaal"],
+  "/bang-voor-de-tandarts/": ["/behandelingen/angst-tandartsangst/", "Tandartsangst bespreken", "Discuss dental anxiety"],
+  "/preventieve-mondzorg-gezondheid/": ["/behandelingen/preventie-mondhygienist/", "Mondhygiënist in Veenendaal", "Dental hygiene in Veenendaal"],
+  "/wat-kost-de-tandarts-tarieven-2026/": ["/informatie/", "Verzekering en betaling", "Insurance and payment"],
   "/wanneer-vullingen-vervangen/": ["/behandelingen/vullingen-gaatjes-vullen/", "Een vulling laten controleren", "Have a filling checked"],
   "/waarom-tanden-pijn-bij-koude-of-warme-dranken/": ["/behandelingen/periodieke-controles/", "Gebitscontrole in Veenendaal", "Dental check-ups in Veenendaal"],
   "/risico-tanden-bleken/": ["/behandelingen/tandenbleken/", "Tanden bleken in Veenendaal", "Teeth whitening in Veenendaal"],
